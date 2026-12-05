@@ -17,9 +17,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install ruff
+      - run: pip install ruff==0.17.6
       - run: ruff check .
       - run: ruff format --check manim_ppt tests examples
+      - name: CI installs are pinned
+        run: grep -rnE 'pip install' .github/workflows | grep -vE '==|-r |-e |--upgrade pip$' && { echo 'unpinned pip install in CI'; exit 1; } || true
 
   test:
     runs-on: ubuntu-latest
@@ -54,6 +56,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install build twine
+      - run: pip install build==1.6.1 twine==7.0.0
       - run: python -m build
       - run: twine check dist/*
